@@ -47,8 +47,8 @@ echo ""
 
 # Start Python Flask backend
 echo "🐍 Starting Python Flask backend on port 5000..."
-cd "$SCRIPT_DIR/backend"
-python3 app.py > /tmp/backend.log 2>&1 &
+cd "$SCRIPT_DIR/backend/app"
+python3 main.py > /tmp/backend.log 2>&1 &
 BACKEND_PID=$!
 sleep 3
 
