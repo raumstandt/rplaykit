@@ -1,0 +1,44 @@
+{
+  "operations": [
+    {
+      "name": "enroll_fingerprints",
+      "method": "POST",
+      "endpoint": "/api/enroll",
+      "description": "Operasi enrollment sidik jari 10 jari sekaligus",
+      "input": {
+        "type": "multipart/form-data",
+        "fields": [
+          {
+            "name": "fingerprintImage",
+            "type": "file",
+            "required": true
+          },
+          {
+            "name": "enrollmentId",
+            "type": "string",
+            "required": false
+          }
+        ]
+      },
+      "output": {
+        "success": "boolean",
+        "data": {
+          "enrollment_id": "string",
+          "total_fingers_detected": "integer",
+          "fingerprints": "array",
+          "status": "string"
+        }
+      }
+    },
+    {
+      "name": "health_check",
+      "method": "GET",
+      "endpoint": "/api/health",
+      "description": "Cek kesehatan service",
+      "output": {
+        "status": "string",
+        "service": "string"
+      }
+    }
+  ]
+}

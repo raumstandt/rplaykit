@@ -1,0 +1,27 @@
+# Agent Configuration
+{
+  "agent_name": "fingerprint_enrollment_agent",
+  "version": "1.0.0",
+  "description": "Agent untuk menangani enrollment sidik jari 10 jari sekaligus",
+  "capabilities": [
+    "image_capture",
+    "fingerprint_detection",
+    "quality_assessment",
+    "multi_finger_processing"
+  ],
+  "workflow": {
+    "trigger": "user_initiated",
+    "steps": [
+      "capture_image",
+      "detect_fingers",
+      "assess_quality",
+      "store_enrollment"
+    ]
+  },
+  "settings": {
+    "min_fingers_required": 10,
+    "quality_threshold": 40,
+    "max_file_size_mb": 10,
+    "supported_formats": ["jpg", "jpeg", "png"]
+  }
+}

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enrollment Sidik Jari - 10 Jari Sekaligus</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+
+        .camera-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        #videoElement {
+            width: 100%;
+            max-width: 640px;
+            border-radius: 10px;
+            background: #000;
+            display: block;
+            margin: 0 auto 20px;
+        }
+
+        #canvas {
+            display: none;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 10px;
+            margin: 20px auto;
+            display: none;
+            border: 3px solid #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .finger-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .finger-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .finger-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .finger-info {
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .quality-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .quality-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .instructions {
+            background: #e7f3ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 4px solid #667eea;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+            color: #555;
+        }
+
+        .instructions li {
+            margin: 8px 0;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🖐️ Enrollment Sidik Jari</h1>
+        <p class="subtitle">Capture semua 10 jari sekaligus dalam satu foto</p>
+
+        <div class="instructions">
+            <strong>Instruksi:</strong>
+            <ol>
+                <li>Letakkan kedua tangan Anda di atas permukaan datar dengan latar belakang kontras</li>
+                <li>Pastikan semua 10 jari terlihat jelas dalam frame kamera</li>
+                <li>Klik "Ambil Foto" untuk capture</li>
+                <li>Sistem akan otomatis mendeteksi dan menganalisis ke-10 sidik jari Anda</li>
+            </ol>
+        </div>
+
+        <div class="camera-section">
+            <video id="videoElement" autoplay playsinline></video>
+            <canvas id="canvas"></canvas>
+            <img id="preview" class="preview-image" alt="Preview hasil capture">
+            
+            <div class="button-group">
+                <button id="startCamera" class="btn-primary" onclick="startCamera()">📷 Aktifkan Kamera</button>
+                <button id="captureBtn" class="btn-success" onclick="captureImage()" disabled>Ambil Foto</button>
+                <button id="retakeBtn" class="btn-secondary" onclick="retakePhoto()" style="display:none;">🔄 Ulangi</button>
+                <button id="submitBtn" class="btn-primary" onclick="submitEnrollment()" style="display:none;">✅ Submit Enrollment</button>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Sedang memproses sidik jari...</p>
+        </div>
+
+        <div class="result-section" id="resultSection">
+            <h3>Hasil Analisis Sidik Jari</h3>
+            <div id="statusMessage"></div>
+            <div class="finger-grid" id="fingerGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        let videoStream = null;
+        let capturedImage = null;
+
+        async function startCamera() {
+            try {
+                videoStream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 },
+                        facingMode: 'user'
+                    }
+                });
+                
+                const video = document.getElementById('videoElement');
+                video.srcObject = videoStream;
+                
+                document.getElementById('startCamera').disabled = true;
+                document.getElementById('startCamera').textContent = '✓ Kamera Aktif';
+                document.getElementById('captureBtn').disabled = false;
+                
+            } catch (error) {
+                alert('Gagal mengakses kamera: ' + error.message);
+                console.error('Camera error:', error);
+            }
+        }
+
+        function captureImage() {
+            const video = document.getElementById('videoElement');
+            const canvas = document.getElementById('canvas');
+            const preview = document.getElementById('preview');
+            
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0);
+            
+            capturedImage = canvas.toDataURL('image/jpeg', 0.9);
+            preview.src = capturedImage;
+            preview.style.display = 'block';
+            video.style.display = 'none';
+            
+            document.getElementById('captureBtn').style.display = 'none';
+            document.getElementById('retakeBtn').style.display = 'inline-block';
+            document.getElementById('submitBtn').style.display = 'inline-block';
+        }
+
+        function retakePhoto() {
+            const video = document.getElementById('videoElement');
+            const preview = document.getElementById('preview');
+            
+            preview.style.display = 'none';
+            video.style.display = 'block';
+            
+            document.getElementById('captureBtn').style.display = 'inline-block';
+            document.getElementById('retakeBtn').style.display = 'none';
+            document.getElementById('submitBtn').style.display = 'none';
+            
+            capturedImage = null;
+            document.getElementById('resultSection').style.display = 'none';
+        }
+
+        async function submitEnrollment() {
+            if (!capturedImage) {
+                alert('Silakan ambil foto terlebih dahulu!');
+                return;
+            }
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('resultSection').style.display = 'none';
+
+            try {
+                // Convert base64 to blob
+                const response = await fetch(capturedImage);
+                const blob = await response.blob();
+                
+                // Create form data
+                const formData = new FormData();
+                formData.append('fingerprintImage', blob, 'fingerprint.jpg');
+                formData.append('enrollmentId', 'ENROLL-' + Date.now());
+
+                // Send to backend
+                const result = await fetch('/api/enroll', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await result.json();
+                
+                if (result.ok) {
+                    displayResults(data);
+                } else {
+                    throw new Error(data.message || 'Processing failed');
+                }
+
+            } catch (error) {
+                alert('Error: ' + error.message);
+                console.error('Submission error:', error);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function displayResults(data) {
+            const resultSection = document.getElementById('resultSection');
+            const statusMessage = document.getElementById('statusMessage');
+            const fingerGrid = document.getElementById('fingerGrid');
+            
+            resultSection.style.display = 'block';
+            
+            // Status message
+            const statusClass = data.data.status === 'success' ? 'status-success' : 'status-warning';
+            const statusText = data.data.status === 'success' 
+                ? '✓ Semua jari terdeteksi' 
+                : `⚠ Hanya ${data.data.total_fingers_detected} jari terdeteksi`;
+            
+            statusMessage.innerHTML = `<span class="status-indicator ${statusClass}">${statusText}</span>`;
+            
+            if (data.data.warning) {
+                statusMessage.innerHTML += `<p style="color: #856404; margin-top: 10px;">${data.data.warning}</p>`;
+            }
+            
+            // Finger details
+            fingerGrid.innerHTML = '';
+            data.data.fingerprints.forEach((finger, index) => {
+                const qualityPercent = Math.min(100, finger.quality.quality_score);
+                const qualityColor = qualityPercent > 70 ? '#28a745' : qualityPercent > 40 ? '#ffc107' : '#dc3545';
+                
+                const fingerCard = document.createElement('div');
+                fingerCard.className = 'finger-card';
+                fingerCard.innerHTML = `
+                    <h4>Jari #${finger.finger_index}</h4>
+                    <div class="finger-info">
+                        <p>Ukuran: ${finger.quality.size}</p>
+                        <p>Kontras: ${finger.quality.contrast.toFixed(2)}</p>
+                        <div class="quality-bar">
+                            <div class="quality-fill" style="width: ${qualityPercent}%; background: ${qualityColor};"></div>
+                        </div>
+                        <p style="margin-top: 5px; font-size: 0.8em;">Kualitas: ${qualityPercent.toFixed(0)}%</p>
+                    </div>
+                `;
+                fingerGrid.appendChild(fingerCard);
+            });
+        }
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>

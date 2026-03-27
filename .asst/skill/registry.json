@@ -1,0 +1,34 @@
+{
+  "skills": [
+    {
+      "name": "fingerprint_detection",
+      "type": "computer_vision",
+      "implementation": "python_service/fingerprint_processor.py",
+      "description": "Mendeteksi region sidik jari dari gambar multi-jari",
+      "parameters": {
+        "min_area": 1000,
+        "max_fingers": 10
+      }
+    },
+    {
+      "name": "quality_assessment",
+      "type": "image_analysis",
+      "implementation": "python_service/fingerprint_processor.py",
+      "description": "Menilai kualitas sidik jari berdasarkan kontras dan kejelasan",
+      "parameters": {
+        "method": "contrast_based",
+        "scale": "0-100"
+      }
+    },
+    {
+      "name": "image_capture",
+      "type": "hardware_interface",
+      "implementation": "frontend/index.html",
+      "description": "Mengambil foto menggunakan kamera web browser",
+      "parameters": {
+        "resolution": "1280x720",
+        "format": "jpeg"
+      }
+    }
+  ]
+}

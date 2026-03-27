@@ -1,60 +1,83 @@
-# .asst - Agent System Configuration Directory
-# 
-# This directory contains all configuration files for the fingerprint enrollment agent system.
-# 
-# Directory Structure:
-# ---------------------
-# .asst/
-# ├── agent/          - Agent definitions and configurations
-# ├── skill/          - Skill modules and capabilities
-# ├── hooks/          - Event hooks and callbacks
-# ├── operations/     - Core operations that can be executed
-# ├── procedures/     - Step-by-step workflow procedures
-# ├── routing/        - API routes and request routing
-# ├── blueprint/      - Application architecture blueprints
-# └── config/         - General configuration files
-#
-# Project: Fingerprint Enrollment Web Application
-# Version: 1.0.0
-# Description: Web app for enrolling all 10 fingerprints via photo capture
-#
-# Usage:
-# ------
-# This system provides a complete framework for:
-# - Capturing fingerprint images using device camera
-# - Supporting all 10 fingers (left and right hands)
-# - Basic accuracy suitable for document form completion
-# - Progress tracking and validation
-# - Image storage and management
-#
-# For more information, see individual configuration files in each subdirectory.
+# .asst - Agent System Structure & Tools
 
-project_info:
-  name: fingerprint-enrollment
-  version: 1.0.0
-  created: 2024
-  purpose: document_form_completion
+Direktori ini berisi konfigurasi dan komponen untuk sistem enrollment sidik jari berbasis web.
+
+## Struktur Direktori
+
+- **agent/**: Konfigurasi agent AI untuk pemrosesan biometrik
+- **skill/**: Modul kemampuan khusus (fingerprint detection, quality check)
+- **hooks/**: Event hooks untuk lifecycle aplikasi
+- **operations/**: Operasi dasar sistem
+- **procedures/**: Prosedur bisnis (enrollment workflow)
+- **routing/**: Konfigurasi routing API dan frontend
+- **blueprint/**: Blueprint arsitektur sistem
+
+## Arsitektur Sistem
+
+### Tech Stack
+- **Frontend**: React + Node.js (Express)
+  - Camera capture untuk 10 jari sekaligus
+  - Image preprocessing di browser
+  - Real-time preview
   
-supported_fingers:
-  left_hand:
-    - left_thumb
-    - left_index
-    - left_middle
-    - left_ring
-    - left_pinky
-  right_hand:
-    - right_thumb
-    - right_index
-    - right_middle
-    - right_ring
-    - right_pinky
+- **Backend API**: Node.js (Express)
+  - REST API endpoints
+  - File upload handling
+  - Request routing ke Python service
+  
+- **Biometric Processing**: Python
+  - OpenCV untuk image processing
+  - Deteksi dan ekstraksi sidik jari
+  - Quality assessment
+  - Template generation (basic)
 
-configuration_files:
-  agent: agent/fingerprint-agent.yaml
-  skill: skill/fingerprint-enrollment.yaml
-  hooks: hooks/fingerprint-hooks.yaml
-  operations: operations/fingerprint-operations.yaml
-  procedures: procedures/fingerprint-procedures.yaml
-  routing: routing/api-routes.yaml
-  blueprint: blueprint/application-blueprint.yaml
-  project: config/project.json
+### Workflow Enrollment
+1. User membuka aplikasi web
+2. Kamera diaktifkan untuk capture semua jari sekaligus
+3. Foto diambil (single capture)
+4. Image dikirim ke backend Node.js
+5. Node.js meneruskan ke Python service untuk processing
+6. Python melakukan deteksi dan ekstraksi fitur
+7. Hasil dikembalikan ke frontend
+8. Data disimpan sebagai pelengkap dokumen
+
+### Komunikasi Antar Service
+```
+Frontend (React) 
+    ↓ HTTP POST /api/enroll
+Backend (Node.js Express)
+    ↓ HTTP POST /process (internal)
+Python Biometric Service (Flask)
+    ↑ JSON Response
+Backend (Node.js)
+    ↑ JSON Response
+Frontend (React)
+```
+
+## Setup Development
+
+1. Install dependencies:
+   ```bash
+   npm install
+   cd backend && pip install -r requirements.txt
+   ```
+
+2. Jalankan services:
+   ```bash
+   # Terminal 1: Python Biometric Service
+   cd backend/python_service && python app/main.py
+   
+   # Terminal 2: Node.js Backend
+   cd backend && node server.js
+   
+   # Terminal 3: Frontend
+   cd frontend && npm run dev
+   ```
+
+3. Akses aplikasi di `http://localhost:3000`
+
+## Catatan Penting
+
+- Sistem ini dirancang untuk enrollment cepat dengan single capture
+- Akurasi disesuaikan untuk kebutuhan pelengkap dokumen (bukan sistem keamanan tinggi)
+- Semua 10 jari dideteksi dari satu foto tangan

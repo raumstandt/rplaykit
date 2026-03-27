@@ -1,0 +1,41 @@
+{
+  "name": "FingerprintEnrollmentAgent",
+  "version": "1.0.0",
+  "description": "Agent untuk enrollment sidik jari 10 jari dengan single capture",
+  "capabilities": [
+    "multi_finger_detection",
+    "image_quality_assessment",
+    "fingerprint_extraction",
+    "template_generation"
+  ],
+  "configuration": {
+    "input": {
+      "type": "image",
+      "format": ["jpg", "png"],
+      "max_size_mb": 10,
+      "min_resolution": "640x480"
+    },
+    "processing": {
+      "engine": "python_opencv",
+      "detect_all_fingers": true,
+      "quality_threshold": 0.3,
+      "enhancement_enabled": true
+    },
+    "output": {
+      "format": "json",
+      "include_images": false,
+      "include_templates": true,
+      "finger_count": 10
+    }
+  },
+  "workflow": {
+    "steps": [
+      "validate_image",
+      "detect_fingers",
+      "assess_quality",
+      "extract_fingerprints",
+      "generate_templates",
+      "return_results"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "hooks": [
+    {
+      "name": "pre_capture",
+      "trigger": "before_image_capture",
+      "action": "validate_camera_access",
+      "description": "Validasi akses kamera sebelum capture"
+    },
+    {
+      "name": "post_capture",
+      "trigger": "after_image_capture",
+      "action": "validate_image_quality",
+      "description": "Validasi kualitas gambar setelah capture"
+    },
+    {
+      "name": "pre_processing",
+      "trigger": "before_python_processing",
+      "action": "compress_image_if_needed",
+      "description": "Kompresi gambar jika ukuran terlalu besar"
+    },
+    {
+      "name": "post_processing",
+      "trigger": "after_python_processing",
+      "action": "validate_detection_results",
+      "description": "Validasi hasil deteksi sidik jari"
+    }
+  ]
+}

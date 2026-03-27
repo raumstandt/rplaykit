@@ -1,0 +1,32 @@
+{
+  "routes": [
+    {
+      "path": "/",
+      "method": "GET",
+      "handler": "serve_frontend",
+      "file": "frontend/index.html",
+      "description": "Serve halaman utama enrollment"
+    },
+    {
+      "path": "/api/enroll",
+      "method": "POST",
+      "handler": "enroll_fingerprints",
+      "service": "backend/server.js",
+      "description": "Endpoint untuk submit enrollment sidik jari"
+    },
+    {
+      "path": "/api/health",
+      "method": "GET",
+      "handler": "health_check",
+      "service": "backend/server.js",
+      "description": "Health check endpoint"
+    },
+    {
+      "path": "/uploads/:filename",
+      "method": "GET",
+      "handler": "serve_uploaded_file",
+      "service": "backend/server.js",
+      "description": "Serve file hasil upload"
+    }
+  ]
+}

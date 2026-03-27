@@ -1,0 +1,57 @@
+{
+  "version": "1.0.0",
+  "routes": {
+    "frontend": {
+      "port": 3000,
+      "static": "/public",
+      "spa": true
+    },
+    "backend": {
+      "port": 3001,
+      "prefix": "/api",
+      "endpoints": [
+        {
+          "path": "/enroll",
+          "method": "POST",
+          "handler": "enrollmentController.enroll",
+          "middleware": ["uploadImage", "validateImage"],
+          "forwardTo": "python_service"
+        },
+        {
+          "path": "/status",
+          "method": "GET",
+          "handler": "healthController.status"
+        },
+        {
+          "path": "/enrollments/:id",
+          "method": "GET",
+          "handler": "enrollmentController.getEnrollment"
+        }
+      ]
+    },
+    "python_service": {
+      "port": 5001,
+      "prefix": "/",
+      "endpoints": [
+        {
+          "path": "/process",
+          "method": "POST",
+          "handler": "fingerprint_processor.process"
+        },
+        {
+          "path": "/health",
+          "method": "GET",
+          "handler": "health.check"
+        }
+      ]
+    }
+  },
+  "cors": {
+    "enabled": true,
+    "origins": ["http://localhost:3000", "http://localhost:3001"]
+  },
+  "timeouts": {
+    "image_upload": 30000,
+    "processing": 60000
+  }
+}
