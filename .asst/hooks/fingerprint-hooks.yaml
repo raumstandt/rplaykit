@@ -1,0 +1,50 @@
+# Hooks for Fingerprint Enrollment
+# Event hooks that trigger on specific actions
+
+hooks:
+  - name: before_capture
+    event: fingerprint.capture.before
+    description: Triggered before fingerprint capture starts
+    actions:
+      - validate_user_session
+      - check_camera_permissions
+      - log_attempt
+
+  - name: after_capture
+    event: fingerprint.capture.after
+    description: Triggered after fingerprint image is captured
+    actions:
+      - validate_image_quality
+      - store_temporary
+      - update_progress
+
+  - name: before_save
+    event: fingerprint.save.before
+    description: Triggered before saving fingerprint to storage
+    actions:
+      - verify_all_fingers_captured
+      - compress_images
+      - generate_thumbnail
+
+  - name: after_enrollment_complete
+    event: fingerprint.enrollment.complete
+    description: Triggered when all fingerprints are enrolled
+    actions:
+      - mark_form_complete
+      - send_notification
+      - cleanup_temp_files
+
+error_hooks:
+  - name: on_capture_error
+    event: fingerprint.capture.error
+    actions:
+      - log_error
+      - retry_capture
+      - notify_user
+
+  - name: on_validation_error
+    event: fingerprint.validation.error
+    actions:
+      - log_error
+      - request_recapture
+      - update_ui_feedback

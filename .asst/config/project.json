@@ -1,0 +1,42 @@
+{
+  "project": {
+    "name": "fingerprint-enrollment",
+    "version": "1.0.0",
+    "description": "Web application for fingerprint enrollment using photo capture"
+  },
+  "agent": {
+    "name": "fingerprint-agent",
+    "role": "handle_fingerprint_enrollment",
+    "capabilities": [
+      "image_capture",
+      "fingerprint_detection",
+      "multi_finger_support",
+      "document_attachment"
+    ]
+  },
+  "features": {
+    "fingerprint_enrollment": {
+      "enabled": true,
+      "fingers": [
+        "left_thumb",
+        "left_index",
+        "left_middle",
+        "left_ring",
+        "left_pinky",
+        "right_thumb",
+        "right_index",
+        "right_middle",
+        "right_ring",
+        "right_pinky"
+      ],
+      "capture_method": "photo",
+      "accuracy_level": "basic",
+      "purpose": "document_form_completion"
+    }
+  },
+  "storage": {
+    "uploads_dir": "./uploads",
+    "max_file_size": "5MB",
+    "allowed_formats": ["jpg", "jpeg", "png"]
+  }
+}

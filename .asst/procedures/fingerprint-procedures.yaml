@@ -1,0 +1,94 @@
+# Procedures for Fingerprint Enrollment
+# Step-by-step procedures for complex workflows
+
+procedures:
+  - name: full_enrollment_procedure
+    description: Complete procedure for enrolling all 10 fingerprints
+    version: 1.0.0
+    
+    steps:
+      - step: 1
+        name: initialize_session
+        operation: initialize_enrollment
+        description: Create new enrollment session for user
+        on_error: cancel_enrollment
+
+      - step: 2
+        name: capture_left_hand
+        description: Capture all fingers from left hand
+        sub_steps:
+          - finger: left_thumb
+            operation: capture_finger_image
+            required: true
+          - finger: left_index
+            operation: capture_finger_image
+            required: true
+          - finger: left_middle
+            operation: capture_finger_image
+            required: true
+          - finger: left_ring
+            operation: capture_finger_image
+            required: true
+          - finger: left_pinky
+            operation: capture_finger_image
+            required: true
+
+      - step: 3
+        name: capture_right_hand
+        description: Capture all fingers from right hand
+        sub_steps:
+          - finger: right_thumb
+            operation: capture_finger_image
+            required: true
+          - finger: right_index
+            operation: capture_finger_image
+            required: true
+          - finger: right_middle
+            operation: capture_finger_image
+            required: true
+          - finger: right_ring
+            operation: capture_finger_image
+            required: true
+          - finger: right_pinky
+            operation: capture_finger_image
+            required: true
+
+      - step: 4
+        name: validate_completion
+        operation: validate_enrollment_progress
+        description: Verify all 10 fingers have been captured
+        validation:
+          min_fingers: 10
+          min_confidence: 0.5
+
+      - step: 5
+        name: finalize_enrollment
+        operation: complete_enrollment
+        description: Save all fingerprint data and complete enrollment
+        on_success: trigger_after_enrollment_complete
+        on_error: retry_or_cancel
+
+    error_handling:
+      max_retries_per_finger: 3
+      skip_optional_fingers: false
+      auto_save_on_error: false
+
+  - name: single_finger_enrollment
+    description: Procedure for enrolling a single finger (for re-capture)
+    version: 1.0.0
+    
+    steps:
+      - step: 1
+        name: validate_session
+        operation: validate_enrollment_progress
+        description: Check if session is still valid
+
+      - step: 2
+        name: capture_finger
+        operation: capture_finger_image
+        description: Capture the specific finger image
+
+      - step: 3
+        name: update_progress
+        operation: validate_enrollment_progress
+        description: Update enrollment progress

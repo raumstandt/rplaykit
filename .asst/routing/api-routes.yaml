@@ -1,0 +1,85 @@
+# Routing Configuration for Fingerprint Enrollment
+# Defines how requests are routed to appropriate handlers
+
+routes:
+  - path: /api/enrollment/start
+    method: POST
+    operation: initialize_enrollment
+    description: Start a new fingerprint enrollment session
+    auth_required: true
+    rate_limit: 10_per_minute
+
+  - path: /api/enrollment/capture
+    method: POST
+    operation: capture_finger_image
+    description: Capture fingerprint image for a specific finger
+    auth_required: true
+    content_type: multipart/form-data
+    max_file_size: 5MB
+    rate_limit: 30_per_minute
+
+  - path: /api/enrollment/progress
+    method: GET
+    operation: validate_enrollment_progress
+    description: Get current enrollment progress
+    auth_required: true
+    rate_limit: 60_per_minute
+
+  - path: /api/enrollment/complete
+    method: POST
+    operation: complete_enrollment
+    description: Complete and save all fingerprint data
+    auth_required: true
+    rate_limit: 5_per_minute
+
+  - path: /api/enrollment/cancel
+    method: POST
+    operation: cancel_enrollment
+    description: Cancel current enrollment session
+    auth_required: true
+    rate_limit: 10_per_minute
+
+  - path: /api/enrollment/status/:session_id
+    method: GET
+    operation: validate_enrollment_progress
+    description: Get status of specific enrollment session
+    auth_required: true
+    rate_limit: 60_per_minute
+
+error_routes:
+  - code: 400
+    handler: bad_request_handler
+    description: Invalid request parameters
+    
+  - code: 401
+    handler: unauthorized_handler
+    description: Authentication required
+    
+  - code: 413
+    handler: file_too_large_handler
+    description: Uploaded file exceeds size limit
+    
+  - code: 429
+    handler: rate_limit_handler
+    description: Too many requests
+    
+  - code: 500
+    handler: internal_error_handler
+    description: Internal server error
+
+middleware:
+  - name: authentication
+    apply_to: all_api_routes
+    
+  - name: rate_limiting
+    apply_to: all_api_routes
+    
+  - name: file_validation
+    apply_to:
+      - /api/enrollment/capture
+      
+  - name: session_validation
+    apply_to:
+      - /api/enrollment/capture
+      - /api/enrollment/complete
+      - /api/enrollment/cancel

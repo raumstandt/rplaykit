@@ -1,0 +1,52 @@
+# Fingerprint Enrollment Skill
+# Handles the core functionality of capturing and processing fingerprint images
+
+skill_name: fingerprint-enrollment
+version: 1.0.0
+description: Skill for enrolling fingerprints via photo capture
+
+dependencies:
+  - opencv
+  - pillow
+  - numpy
+
+functions:
+  - name: capture_fingerprint
+    description: Capture fingerprint image from camera or file upload
+    input:
+      type: image
+      format: [jpg, jpeg, png]
+    output:
+      type: image_data
+      format: base64
+
+  - name: detect_finger
+    description: Detect if image contains a finger/fingerprint
+    input:
+      type: image_data
+    output:
+      type: boolean
+      confidence: float
+
+  - name: classify_finger_type
+    description: Classify which finger type (thumb, index, etc.)
+    input:
+      type: image_data
+    output:
+      type: string
+      finger_name: string
+
+  - name: save_fingerprint
+    description: Save fingerprint image to storage
+    input:
+      type: image_data
+      finger_type: string
+      user_id: string
+    output:
+      type: file_path
+      status: boolean
+
+accuracy_requirements:
+  level: basic
+  purpose: document_form_completion
+  min_confidence: 0.5

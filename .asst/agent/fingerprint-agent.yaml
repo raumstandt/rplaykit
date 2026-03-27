@@ -1,0 +1,29 @@
+# Fingerprint Agent Configuration
+# This agent handles fingerprint enrollment operations
+
+agent_name: fingerprint-agent
+version: 1.0.0
+description: Agent for handling fingerprint photo capture and enrollment
+
+capabilities:
+  - image_capture
+  - fingerprint_detection
+  - multi_finger_support
+  - document_attachment
+
+settings:
+  max_retries: 3
+  timeout_seconds: 30
+  log_level: INFO
+
+fingers_supported:
+  - left_thumb
+  - left_index
+  - left_middle
+  - left_ring
+  - left_pinky
+  - right_thumb
+  - right_index
+  - right_middle
+  - right_ring
+  - right_pinky

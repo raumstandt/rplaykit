@@ -1,0 +1,76 @@
+# Operations for Fingerprint Enrollment
+# Core operations that can be executed
+
+operations:
+  - name: initialize_enrollment
+    description: Initialize a new fingerprint enrollment session
+    type: action
+    input:
+      user_id: string
+      session_id: string
+    output:
+      status: boolean
+      enrollment_session: object
+    steps:
+      - create_enrollment_record
+      - initialize_finger_status
+      - return_session_data
+
+  - name: capture_finger_image
+    description: Capture image for a specific finger
+    type: action
+    input:
+      finger_type: string
+      image_data: base64
+      session_id: string
+    output:
+      status: boolean
+      image_id: string
+      confidence: float
+    steps:
+      - validate_image
+      - detect_finger
+      - store_image
+      - update_finger_status
+
+  - name: validate_enrollment_progress
+    description: Check which fingers have been captured
+    type: query
+    input:
+      session_id: string
+    output:
+      completed_fingers: array
+      pending_fingers: array
+      progress_percentage: number
+    steps:
+      - query_enrollment_status
+      - calculate_progress
+      - return_status
+
+  - name: complete_enrollment
+    description: Finalize and save all fingerprint data
+    type: action
+    input:
+      session_id: string
+    output:
+      status: boolean
+      enrollment_id: string
+      saved_images: array
+    steps:
+      - verify_all_fingers
+      - finalize_storage
+      - update_database
+      - cleanup_session
+
+  - name: cancel_enrollment
+    description: Cancel and cleanup an enrollment session
+    type: action
+    input:
+      session_id: string
+      reason: string
+    output:
+      status: boolean
+    steps:
+      - delete_temp_files
+      - remove_session
+      - log_cancellation
